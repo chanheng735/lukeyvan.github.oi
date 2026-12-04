@@ -1,0 +1,377 @@
+\
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cambo Market</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f6fa;color:#24243a}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px}
+.layout{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+ width:220px;background:white;padding:24px 15px;
+ display:flex;flex-direction:column;flex-shrink:0;
+ border-right:1px solid #eee
+}
+.logo{font-size:21px;font-weight:900;color:#5744dc;margin:5px 8px 35px}
+.logo span{color:#25243a}
+.nav{display:flex;flex-direction:column;gap:7px}
+.nav button{
+ background:white;text-align:left;color:#555;padding:13px;
+ font-size:14px
+}
+.nav button:hover,.nav button.active{
+ background:#6048e8;color:white
+}
+.profile{margin-top:auto;border-top:1px solid #eee;padding-top:18px;font-size:13px}
+
+/* MAIN */
+main{flex:1;min-width:0;padding:24px 28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.search{width:min(400px,55%);padding:13px;border:1px solid #eee;border-radius:9px;background:white}
+.top-actions{display:flex;align-items:center;gap:10px}
+.purple{background:#6048e8;color:white}
+.light{background:white;border:1px solid #eee}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
+.stat{background:white;padding:19px;border-radius:12px;box-shadow:0 3px 12px #00000008}
+.stat p{font-size:13px;color:#777;margin-bottom:12px}
+.stat h2{font-size:23px}
+.green{color:#20a46b;font-size:12px;margin-top:8px}
+
+/* PROMOTION */
+.middle{display:grid;grid-template-columns:2fr 1fr;gap:15px;margin-bottom:24px}
+.banner{
+ background:linear-gradient(115deg,#201a48,#7254d9);
+ border-radius:13px;padding:30px;color:white;
+ min-height:205px;display:flex;flex-direction:column;
+ justify-content:center;position:relative;overflow:hidden
+}
+.banner h2{font-size:29px;margin:12px 0}
+.banner p{color:#ddd}
+.banner button{margin-top:18px;background:white;color:#5140c8;width:max-content}
+.banner:after{content:"🛍️";font-size:100px;position:absolute;right:30px;bottom:25px;opacity:.9}
+.categories{background:white;border-radius:13px;padding:20px}
+.categories h3{margin-bottom:18px}
+.category{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f0f0f0;font-size:13px}
+
+/* PRODUCTS */
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0}
+.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.product{background:white;border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #00000008}
+.product img{width:100%;height:155px;object-fit:cover;background:#eee}
+.product-info{padding:13px}
+.product-info h3{font-size:14px;margin-bottom:9px}
+.product-info p{font-size:12px;color:#888}
+.price{color:#5141d4;font-weight:bold;margin:10px 0}
+.product-actions{display:flex;gap:7px}
+.product-actions button{flex:1;font-size:12px}
+.product-actions .cart{background:#6048e8;color:white}
+
+/* ADMIN */
+.panel{background:white;border-radius:12px;padding:22px;margin-top:25px}
+.panel h2{margin-bottom:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid input,.form-grid select{
+ width:100%;padding:12px;border:1px solid #ddd;border-radius:8px
+}
+.form-grid button{background:#6048e8;color:white}
+.hidden{display:none!important}
+.admin-row{padding:12px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:10px}
+.delete{background:#ffe7e7;color:#d33}
+footer{text-align:center;padding:25px;color:#888;font-size:12px}
+
+/* MOBILE */
+.mobile-nav{display:none}
+@media(max-width:900px){
+ .sidebar{width:175px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .products{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .middle{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .sidebar{display:none}
+ main{padding:15px;padding-bottom:85px}
+ .topbar{flex-wrap:wrap}
+ .search{width:100%;order:2}
+ .stats{gap:9px}
+ .stat{padding:13px}
+ .stat h2{font-size:19px}
+ .banner{min-height:190px;padding:20px}
+ .banner:after{font-size:65px;right:12px}
+ .products{gap:10px}
+ .product img{height:125px}
+ .product-info{padding:10px}
+ .form-grid{grid-template-columns:1fr}
+ .mobile-nav{
+  display:flex;position:fixed;bottom:0;left:0;right:0;
+  background:white;justify-content:space-around;padding:12px 3px;
+  box-shadow:0 -3px 15px #00000012;z-index:10
+ }
+ .mobile-nav button{background:white;font-size:11px;padding:5px}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+ <div class="logo">CAMBO<span>MARKET</span></div>
+ <div class="nav">
+  <button class="active" onclick="showPage('dashboard',this)">⌂ Home</button>
+  <button onclick="showPage('categories',this)">▦ Categories</button>
+  <button onclick="showPage('products',this)">▣ Products</button>
+  <button onclick="showPage('orders',this)">▤ Orders</button>
+  <button onclick="showPage('wishlist',this)">♡ Wishlist</button>
+  <button onclick="showPage('customers',this)">♙ Customers</button>
+  <button onclick="showPage('coupons',this)">♧ Coupons</button>
+  <button onclick="showPage('analytics',this)">▥ Analytics</button>
+  <button onclick="showPage('settings',this)">⚙ Settings</button>
+  <button onclick="login('Google')">↪ Login</button>
+ </div>
+ <div class="profile">👤 Administrator<br><small>Admin Account</small></div>
+</aside>
+
+<main>
+ <header class="topbar">
+  <input class="search" id="search" placeholder="Search for products..." oninput="renderProducts()">
+  <div class="top-actions">
+   <select id="lang" onchange="translatePage()">
+    <option value="en">English</option>
+    <option value="km">ខ្មែរ</option>
+   </select>
+   <button class="light" onclick="alert('Notifications')">♧</button>
+   <button class="light" onclick="login('Google')">👤</button>
+  </div>
+ </header>
+
+ <section id="dashboard">
+  <div class="stats">
+   <div class="stat"><p>Total Sales</p><h2>$45,231</h2><div class="green">↑ 12.5%</div></div>
+   <div class="stat"><p>Orders</p><h2 id="orderCount">1,245</h2><div class="green">↑ 8.3%</div></div>
+   <div class="stat"><p>Customers</p><h2>3,678</h2><div class="green">↑ 14.6%</div></div>
+   <div class="stat"><p>Products</p><h2 id="productCount">0</h2><div class="green">↑ Active products</div></div>
+  </div>
+
+  <div class="middle">
+   <div class="banner">
+    <p>CAMBO MARKET SPECIAL</p>
+    <h2>Up to 50% Off</h2>
+    <p>Discover amazing products in Cambodia</p>
+    <button onclick="document.getElementById('products').scrollIntoView()">Shop Now</button>
+   </div>
+   <div class="categories">
+    <h3>Top Categories</h3>
+    <div class="category">👕 Fashion <span>234 Products</span></div>
+    <div class="category">📱 Electronics <span>198 Products</span></div>
+    <div class="category">🏠 Home & Living <span>125 Products</span></div>
+    <div class="category">🚗 Vehicles <span>89 Products</span></div>
+    <div class="category">💄 Beauty <span>75 Products</span></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="products">
+  <div class="section-head">
+   <h2>Best Selling Products</h2>
+   <button class="purple" onclick="openAdmin()">+ Add Product</button>
+  </div>
+  <div class="products" id="productList"></div>
+ </section>
+
+ <section class="panel hidden" id="adminPanel">
+  <h2>＋ Add New Product</h2>
+  <form id="productForm" class="form-grid">
+   <input id="pName" placeholder="Product name" required>
+   <input id="pPrice" type="number" min="0.01" step="0.01" placeholder="Price in USD" required>
+   <input id="pImage" placeholder="Image URL" required>
+   <select id="pCategory">
+    <option>Electronics</option>
+    <option>Fashion</option>
+    <option>Home</option>
+    <option>Vehicles</option>
+    <option>Beauty</option>
+    <option>Other</option>
+   </select>
+   <input id="pDescription" placeholder="Description">
+   <button type="submit">Save Product</button>
+  </form>
+  <h3 style="margin-top:25px">Manage Products</h3>
+  <div id="adminList"></div>
+ </section>
+
+ <section class="panel hidden" id="otherPage">
+  <h2 id="otherTitle">Page</h2>
+  <p id="otherDescription">Welcome to Cambo Market.</p>
+ </section>
+
+ <footer>CAMBO MARKET 🇰🇭 | Buy • Sell • Connect | © 2026</footer>
+</main>
+</div>
+
+<nav class="mobile-nav">
+ <button onclick="showPage('dashboard')">⌂<br>Home</button>
+ <button onclick="showPage('categories')">▦<br>Categories</button>
+ <button onclick="showPage('wishlist')">♡<br>Wishlist</button>
+ <button onclick="showPage('orders')">▤<br>Orders</button>
+ <button onclick="showPage('settings')">♙<br>Profile</button>
+</nav>
+
+<script>
+const sampleProducts=[
+ {id:1,name:"Smart Watch Series 8",price:199,image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500",category:"Electronics",description:"Smart watch"},
+ {id:2,name:"Wireless Headphones",price:89,image:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500",category:"Electronics",description:"Premium headphones"},
+ {id:3,name:"Casual Backpack",price:49,image:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500",category:"Fashion",description:"Everyday backpack"},
+ {id:4,name:"Running Shoes",price:69,image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500",category:"Fashion",description:"Comfortable shoes"}
+];
+
+let products=JSON.parse(localStorage.getItem("camboProducts"))||sampleProducts;
+
+function save(){
+ localStorage.setItem("camboProducts",JSON.stringify(products));
+}
+
+function renderProducts(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=document.getElementById("productList");
+ const filtered=products.filter(p=>
+  p.name.toLowerCase().includes(q)||
+  p.category.toLowerCase().includes(q)
+ );
+ list.innerHTML="";
+ filtered.forEach(p=>{
+  const card=document.createElement("div");
+  card.className="product";
+  const img=document.createElement("img");
+  img.src=p.image;
+  img.alt=p.name;
+  img.onerror=()=>img.src="https://placehold.co/400x300?text=Product";
+  const info=document.createElement("div");
+  info.className="product-info";
+  const category=document.createElement("p");
+  category.textContent=p.category;
+  const name=document.createElement("h3");
+  name.textContent=p.name;
+  const price=document.createElement("div");
+  price.className="price";
+  price.textContent="$"+Number(p.price).toFixed(2);
+  const desc=document.createElement("p");
+  desc.textContent=p.description||"Available now";
+  const actions=document.createElement("div");
+  actions.className="product-actions";
+  const contact=document.createElement("button");
+  contact.className="cart";
+  contact.textContent="Contact";
+  contact.onclick=()=>alert("Contact seller about "+p.name);
+  actions.append(contact);
+  info.append(category,name,price,desc,actions);
+  card.append(img,info);
+  list.append(card);
+ });
+ document.getElementById("productCount").textContent=products.length;
+ renderAdmin();
+}
+
+function openAdmin(){
+ document.getElementById("adminPanel").classList.remove("hidden");
+ document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
+}
+
+document.getElementById("productForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const p={
+  id:Date.now(),
+  name:document.getElementById("pName").value.trim(),
+  price:Number(document.getElementById("pPrice").value),
+  image:document.getElementById("pImage").value.trim(),
+  category:document.getElementById("pCategory").value,
+  description:document.getElementById("pDescription").value.trim()
+ };
+ if(!p.name||!p.image||!Number.isFinite(p.price)||p.price<=0)return;
+ products.unshift(p);
+ save();
+ renderProducts();
+ this.reset();
+ alert("Product added!");
+});
+
+function renderAdmin(){
+ const area=document.getElementById("adminList");
+ area.innerHTML="";
+ products.forEach(p=>{
+  const row=document.createElement("div");
+  row.className="admin-row";
+  const label=document.createElement("span");
+  label.textContent=p.name+" - $"+p.price;
+  const del=document.createElement("button");
+  del.className="delete";
+  del.textContent="Delete";
+  del.onclick=()=>{
+   if(confirm("Delete "+p.name+"?")){
+    products=products.filter(x=>x.id!==p.id);
+    save();
+    renderProducts();
+   }
+  };
+  row.append(label,del);
+  area.append(row);
+ });
+}
+
+function showPage(page,button){
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+ const dash=document.getElementById("dashboard");
+ const productsSection=document.getElementById("products");
+ const other=document.getElementById("otherPage");
+ dash.classList.add("hidden");
+ productsSection.classList.add("hidden");
+ other.classList.remove("hidden");
+ const titles={
+  dashboard:"Home",categories:"Categories",products:"Products",
+  orders:"Orders",wishlist:"Wishlist",customers:"Customers",
+  coupons:"Coupons",analytics:"Analytics",settings:"Settings"
+ };
+ if(page==="dashboard"){
+  dash.classList.remove("hidden");
+  productsSection.classList.remove("hidden");
+  other.classList.add("hidden");
+ }else if(page==="products"){
+  productsSection.classList.remove("hidden");
+  other.classList.add("hidden");
+ }else{
+  document.getElementById("otherTitle").textContent=titles[page]||page;
+  document.getElementById("otherDescription").textContent=
+   page==="orders"?"Order management will be connected to the backend.":
+   "This section is ready for future development.";
+ }
+}
+
+function login(provider){
+ alert(provider+" login requires OAuth credentials and a secure backend. It is not connected yet.");
+}
+
+function translatePage(){
+ const lang=document.getElementById("lang").value;
+ document.querySelector(".logo").innerHTML=
+ lang==="km"?"ខេមបូ<span>ម៉ាឃិត</span>":"CAMBO<span>MARKET</span>";
+ document.querySelector(".banner h2").textContent=
+ lang==="km"?"បញ្ចុះតម្លៃរហូតដល់ ៥០%":"Up to 50% Off";
+ document.querySelector(".banner p:last-of-type").textContent=
+ lang==="km"?"ស្វែងរកផលិតផលល្អៗនៅកម្ពុជា":"Discover amazing products in Cambodia";
+ document.querySelector(".section-head h2").textContent=
+ lang==="km"?"ផលិតផលពេញនិយម":"Best Selling Products";
+ document.getElementById("search").placeholder=
+ lang==="km"?"ស្វែងរកផលិតផល...":"Search for products...";
+}
+
+renderProducts();
+</script>
+</body>
+</html>
